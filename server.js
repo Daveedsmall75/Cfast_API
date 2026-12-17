@@ -2,12 +2,23 @@ const express = require('express')
 const app = express()
 require('dotenv').config()
 require('./database/database')
+const cors = require('cors')
+const morgan = require('morgan')
+
+const userRouter = require('./routes/userRouter')
+
+
+app.use(cors({
+    origin: '*'
+}))
 
 app.use(express.json())
-
-
-
+app.use(userRouter)
 const PORT = 5800
+
+
+
+app.use(morgan('dev'))
 
 app.listen(PORT, ()=>{
     console.log(`Server is running on ${PORT}`)

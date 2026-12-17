@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const postSchema = new mongoose.Schema({
@@ -13,7 +14,10 @@ const postSchema = new mongoose.Schema({
     price: {
         type: Number,
         required: true
-
+    },
+    isNegotiable: {
+        type: Boolean,
+        default: false
     },
     category: {
         type: mongoose.Schema.Types.ObjectId,
@@ -30,11 +34,17 @@ const postSchema = new mongoose.Schema({
         }
     }],
     location: {
-        type: String,
-        required: true
+        state: {
+            type: String,
+            required: true
+        },
+        city: {
+            type: String,
+            required: true
+        }
     },
-    sellerId: {
-        type: mongoose.Schema.Type.ObjectId,
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
         ref: 'Users',
         required: true
     },
@@ -43,11 +53,10 @@ const postSchema = new mongoose.Schema({
         enum: ['Pending', 'Active', 'Expired'],
         default: 'Pending'
     }
-
 }, {
     timestamps: true
-})
+});
 
-const postModel = mongoose.model('Posts', postSchema)
+const postModel = mongoose.model('Posts', postSchema);
 
-module.exports = postModel
+module.exports = postModel;

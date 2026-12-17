@@ -14,10 +14,39 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         
     },
+    name: {
+        type:String,
+    },
+    username: {
+        type: String,
+    },
     password: {
         type: String,
         required: true
     },
+
+    gender: {
+        type: String,
+        enum: ['male', 'female', 'other']
+    },
+
+    phone: {
+        type:String
+    },
+
+    hidePhone: {
+        type: Boolean,
+    default: false
+    },
+profileImage: {
+    type: String,
+    dafault: ''
+},
+savedListings: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Posts'
+}
+],
     isVerified: {
         type: Boolean,
         default: false
