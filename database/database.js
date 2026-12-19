@@ -5,6 +5,6 @@ mongoose.connect(URI)
 .then(()=>{
     console.log(`Connection to Database successful`)
 })
-.catch(()=>{
-    console.log(`Error connecting to Database`, error.message)
+.catch((error) => {
+  console.log(`Error connecting to Database`, error.message);
 })

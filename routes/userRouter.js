@@ -14,7 +14,9 @@ const {
   getMyAccount,
   updateAccountDetails,
   forgotPassword,
-  resetPassword
+  resetPassword,
+ createCategory,
+getAllCategories
 } = require('../controllers/user.js');
 
 const { authenticate } = require('../middlewares/authorization');
@@ -49,4 +51,7 @@ router.get('/myaccount', authenticate, getMyAccount);
 
 router.put('/updateaccount', authenticate, uploadSingle, updateAccountDetails);
 
+router.get('/getallcategories', getAllCategories);
+
+router.post('/createcategory', createCategory)
 module.exports = router;

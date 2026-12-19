@@ -284,10 +284,6 @@ exports.createListing = async (req, res) => {
       city
     } = req.body;
 
-    
-
-   
-
     if (!files || files.length === 0) {
       return res.status(400).json({
         message: 'Please upload your product images'
@@ -308,8 +304,6 @@ exports.createListing = async (req, res) => {
       });
     }
 
-    
-
     const categoryExists = await categoryModel.findById(category);
 
     if (!categoryExists || !categoryExists.isActive) {
@@ -324,8 +318,8 @@ exports.createListing = async (req, res) => {
       const result = await cloudinary.uploader.upload(file.path);
 
       uploadedImages.push({
-        fileUrl: result.secure_url,
-        fileId: result.public_id
+        imageUrl: result.secure_url,
+        imageId: result.public_id
       });
 
       if (fs.existsSync(file.path)) {
@@ -338,7 +332,7 @@ exports.createListing = async (req, res) => {
       title,
       description,
       price,
-      isNegotiable: isNegotiable === 'true' || isNegotiable === true,
+      isNegotiable,
       category,
       location: {
         state,
@@ -347,17 +341,21 @@ exports.createListing = async (req, res) => {
       images: uploadedImages
     });
 
+    await newPost.populate('category', 'name');
+
     return res.status(201).json({
       message: 'Listing posted successfully',
       data: newPost
     });
 
-  } catch (error) {
+  } catch (error) { 
     return res.status(500).json({
       message: error.message
     });
   }
 };
+
+
 
 exports.editListing = async (req, res) => {
   try {
@@ -380,7 +378,6 @@ exports.editListing = async (req, res) => {
       title,
       description,
       price,
-      isNegotiable,
       category,
       state,
       city
@@ -397,11 +394,6 @@ exports.editListing = async (req, res) => {
     if (price !== undefined) {
   listing.price = price;
 }
-
-    if (isNegotiable !== undefined) {
-      listing.isNegotiable =
-        isNegotiable === 'true' || isNegotiable === true;
-    }
 
     if (category !== undefined) {
       if (!require('mongoose').isValidObjectId(category)) {
@@ -436,8 +428,8 @@ exports.editListing = async (req, res) => {
         const result = await cloudinary.uploader.upload(file.path);
 
         uploadedImages.push({
-          fileUrl: result.secure_url,
-          fileId: result.public_id
+          imageUrl: result.secure_url,
+          imageId: result.public_id
         });
 
         if (fs.existsSync(file.path)) {
@@ -472,7 +464,7 @@ exports.editListing = async (req, res) => {
 exports.getAllListings = async (req, res) => {
   try {
     const listings = await postModel.find({
-      status: 'Available'
+      status: 'Active'
     })
       .populate('user', 'fullName username ')
       .populate('category', 'name');
@@ -806,4 +798,52 @@ exports.resetPassword = async (req, res) => {
       message: error.message
     });
   }
+};
+
+
+
+exports.createCategory = async (req, res) => {
+  try {
+    const { name } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({
+        message: 'Please select an image',
+      });
+    }
+
+    const result = await cloudinary.uploader.upload(file.path);
+
+    fs.unlinkSync(file.path);
+
+    const category = new categoryModel({
+      name,
+      image: {
+        fileUrl: result.secure_url,
+        fileId: result.public_id,
+      },
+    });
+
+    await category.save();
+    res.status(201).json(category);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+
+
+exports.getAllCategories = async (req, res) => {
+    try {
+        const categories = await categoryModel.find().sort({ name: 1 });
+        res.status(200).json({
+            message: 'Categories retrieved successfully',
+            data: categories
+        });
+    } catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
 };

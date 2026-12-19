@@ -51,7 +51,7 @@ const postSchema = new mongoose.Schema({
     status: {
         type: String,
         enum: ['Pending', 'Active', 'Expired'],
-        default: 'Pending'
+        default: 'Active'
     }
 }, {
     timestamps: true

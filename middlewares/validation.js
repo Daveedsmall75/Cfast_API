@@ -1,7 +1,7 @@
 
 const Joi = require('joi');
 
-// SIGNUP VALIDATION
+
 exports.signUpSchema = Joi.object({
     fullName: Joi.string()
         .trim()
@@ -39,7 +39,7 @@ exports.signUpSchema = Joi.object({
 });
 
 
-// VERIFY EMAIL VALIDATION
+
 exports.verifyEmailSchema = Joi.object({
     email: Joi.string()
         .trim()
